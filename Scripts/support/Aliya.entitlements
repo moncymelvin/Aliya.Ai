@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      The app is signed with the hardened runtime. Under it, microphone access is a *device*
+      resource that is blocked outright unless the binary carries this entitlement — no prompt, no
+      listing in System Settings, just silence. Speech recognition, Accessibility and Screen
+      Recording are TCC-gated rather than runtime-gated, which is why they worked without it and
+      the microphone did not. This one line is what lets Aliya's live-speech wake word function.
+    -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+</dict>
+</plist>

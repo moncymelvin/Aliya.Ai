@@ -1,0 +1,10 @@
+.build/
+.swiftpm/
+*.xcodeproj
+DerivedData/
+build/
+AIRobot.app/
+.DS_Store
+*.sqlite
+*.sqlite-journal
+.env

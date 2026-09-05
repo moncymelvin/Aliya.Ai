@@ -1,0 +1,48 @@
+{
+  "id": "demo-open-notes",
+  "name": "open notes and search",
+  "description": "Brings Notes to the front and confirms its search field is available.",
+  "triggerPhrases": ["open notes", "check notes"],
+  "preconditions": [{ "condition": "always" }],
+  "steps": [
+    {
+      "id": "step-launch",
+      "description": "launch Notes",
+      "intent": { "intent": "launchApplication", "application": { "name": "Notes" } },
+      "isOptional": false,
+      "retryCount": 0,
+      "timeout": 30
+    },
+    {
+      "id": "step-verify",
+      "description": "confirm the search field is there",
+      "intent": {
+        "intent": "waitFor",
+        "condition": {
+          "condition": "elementExists",
+          "query": {
+            "text": "Search",
+            "roleHints": ["textField"],
+            "requireEnabled": true,
+            "requireVisible": true,
+            "requireActionable": false,
+            "minimumScore": 0.55,
+            "limit": 10
+          }
+        },
+        "timeout": 15
+      },
+      "isOptional": true,
+      "retryCount": 0,
+      "timeout": 20
+    }
+  ],
+  "verification": [],
+  "successCount": 0,
+  "failureCount": 0,
+  "confidence": 0.5,
+  "version": 1,
+  "createdAt": "2026-08-28T00:00:00.000Z",
+  "updatedAt": "2026-08-28T00:00:00.000Z",
+  "status": "candidate"
+}
