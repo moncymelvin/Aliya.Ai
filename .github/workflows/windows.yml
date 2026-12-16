@@ -58,6 +58,19 @@ jobs:
         continue-on-error: true
         run: ./dist/win-x64/airobot.exe doctor
 
+      - name: End-to-end (drives Notepad, dialogs, windows, OCR, clipboard, shells, safety)
+        shell: pwsh
+        run: ./tests/e2e.ps1 -Exe ./dist/win-x64/airobot.exe -OutDir "$env:RUNNER_TEMP/e2e"
+
+      - name: Upload end-to-end evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-evidence
+          path: |
+            ${{ runner.temp }}/e2e
+            ~/AppData/Local/AIRobot/logs
+
       - uses: actions/upload-artifact@v4
         with:
           name: airobot-windows
