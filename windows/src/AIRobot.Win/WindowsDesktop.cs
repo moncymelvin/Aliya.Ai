@@ -146,7 +146,8 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
 
     public Task<string> ActOnElementAsync(UiElement el, ElementVerb verb, string? argument, CancellationToken ct) => OnUi(() =>
     {
-        if (el.Native is not AutomationElement e) throw new InvalidOperationException("that element has no live handle; read the window again");
+        var e = _uia.Relocate(el) ?? el.Native as AutomationElement
+            ?? throw new InvalidOperationException($"{el.Describe()} is no longer on screen; read the window again with computer_state");
         var hwnd = new IntPtr(el.WindowHandle);
         var beforeFg = GetForegroundWindow();
         var beforeTitle = WindowText(beforeFg);
@@ -415,7 +416,7 @@ public sealed class WindowsDesktop : IDesktop, IDisposable
 
     public Task<string> ScrollAsync(UiElement? element, int? x, int? y, string direction, int amount, CancellationToken ct) => OnUi(() =>
     {
-        if (element?.Native is AutomationElement e)
+        if (element is not null && (_uia.Relocate(element) ?? element.Native as AutomationElement) is { } e)
         {
             // The element itself or its nearest scrollable ancestor.
             var node = e;

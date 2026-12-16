@@ -49,7 +49,20 @@ internal sealed class Uia : IDisposable
         foreach (var p in new[] { lib.Name, lib.AutomationId, lib.ClassName, lib.ControlType, lib.BoundingRectangle,
                                   lib.IsEnabled, lib.IsOffscreen, lib.IsPassword, lib.HasKeyboardFocus, lib.HelpText })
             cache.Add(p);
+        // Field values and toggle states come in the same round trip. Elements read through a cache
+        // can refuse live calls (E_FAIL from WinUI Notepad and the file dialog), so FillStates reads
+        // these cached values, and actions find the element again live (see Relocate).
+        var pl = Automation.PatternLibrary;
+        foreach (var pat in new[] { pl.ValuePattern, pl.TogglePattern, pl.SelectionItemPattern, pl.RangeValuePattern })
+        {
+            cache.Add(pat);
+            cache.Add(pat.AvailabilityProperty);
+        }
+        var props = Automation.PropertyLibrary;
+        foreach (var p in new[] { props.Value.Value, props.Value.IsReadOnly, props.Toggle.ToggleState, props.SelectionItem.IsSelected, props.RangeValue.Value })
+            cache.Add(p);
 
+        var cached = false;
         try
         {
             using (cache.Activate())
@@ -58,6 +71,7 @@ internal sealed class Uia : IDisposable
                 scanned = all.Length;
                 foreach (var e in all.Take(MaxScan)) AddIfUseful(raw, e, hwnd);
             }
+            cached = true;
         }
         catch (Exception ex)
         {
@@ -75,7 +89,8 @@ internal sealed class Uia : IDisposable
             ? raw.Select((e, i) => (e, i)).OrderBy(p => p.e.IsOffscreen).ThenByDescending(p => p.e.IsInteractive).Take(maxElements).OrderBy(p => p.i).Select(p => p.e).ToList()
             : raw;
         for (var i = 0; i < kept.Count; i++) kept[i].Id = "e" + (i + 1);
-        FillStates(kept);
+        if (cached) { using (cache.Activate()) FillStates(kept); }
+        else FillStates(kept);
         return (kept, scanned, note);
     }
 
@@ -115,6 +130,49 @@ internal sealed class Uia : IDisposable
             return null; // element vanished mid-read
         }
     }
+
+    /// <summary>
+    /// The element again, read live: an element from a cached read may refuse pattern calls, and the
+    /// window may have changed since. Matches by automation id or name, then role, then the closest
+    /// bounds; falls back to what is under the element's centre. Null when it cannot be found.
+    /// </summary>
+    public AutomationElement? Relocate(UiElement el)
+    {
+        if (el.WindowHandle == 0) return null;
+        try
+        {
+            var root = Automation.FromHandle(new IntPtr(el.WindowHandle));
+            var cf = Automation.ConditionFactory;
+            var condition = el.AutomationId is { } id ? cf.ByAutomationId(id)
+                : !string.IsNullOrEmpty(el.Name) ? cf.ByName(el.Name)
+                : null;
+            if (condition is not null)
+            {
+                var best = root.FindAllDescendants(condition)
+                    .Select(c => (c, el: Convert(c, el.WindowHandle)))
+                    .Where(p => p.el is not null && p.el.Role == el.Role)
+                    .OrderBy(p => Distance(p.el!.Bounds, el.Bounds))
+                    .Select(p => p.c)
+                    .FirstOrDefault();
+                if (best is not null) return best;
+            }
+            if (!el.Bounds.IsEmpty)
+            {
+                var at = Automation.FromPoint(new System.Drawing.Point((int)(el.Bounds.X + el.Bounds.Width / 2), (int)(el.Bounds.Y + el.Bounds.Height / 2)));
+                for (var i = 0; i < 4 && at is not null; i++)
+                {
+                    var c = Convert(at, el.WindowHandle);
+                    if (c is not null && c.Role == el.Role && c.Name == el.Name) return at;
+                    try { at = at.Parent; } catch { break; }
+                }
+            }
+        }
+        catch (Exception ex) { _log.Debug("uia", "relocate failed: " + ex.Message); }
+        return null;
+    }
+
+    private static double Distance(Rect a, Rect b) =>
+        Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) + Math.Abs(a.Width - b.Width) + Math.Abs(a.Height - b.Height);
 
     private static string? NullIfEmpty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s;
 

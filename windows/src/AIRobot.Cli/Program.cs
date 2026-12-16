@@ -74,12 +74,12 @@ internal static class Program
                 }
                 case "ps":
                 {
-                    var cmd = string.Join(' ', args.Skip(1).Where(a => !a.StartsWith("--", StringComparison.Ordinal)));
+                    var cmd = string.Join(' ', Positional(args));
                     return await CallAsync(args, "powershell", new JsonObject { ["command"] = cmd });
                 }
                 case "run":
                 {
-                    var goal = string.Join(' ', args.Skip(1).Where(a => !a.StartsWith("--", StringComparison.Ordinal)));
+                    var goal = string.Join(' ', Positional(args));
                     using var robot = Build(args, interactive: true, out var tools);
                     var task = await tools.Tasks.RunNowAsync(goal, CancellationToken.None);
                     Console.WriteLine(TaskManager.Describe(task));
@@ -102,6 +102,19 @@ internal static class Program
     {
         var i = args.FindIndex(a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
         return i >= 0 && i + 1 < args.Count ? args[i + 1] : null;
+    }
+
+    private static readonly HashSet<string> ValueOptions = new(StringComparer.OrdinalIgnoreCase) { "--profile", "--log-level", "--app" };
+
+    /// <summary>The words after the command, without options — and without the values of options that take one.</summary>
+    private static IEnumerable<string> Positional(List<string> args)
+    {
+        for (var i = 1; i < args.Count; i++)
+        {
+            if (ValueOptions.Contains(args[i])) { i++; continue; }
+            if (args[i].StartsWith("--", StringComparison.Ordinal)) continue;
+            yield return args[i];
+        }
     }
 
     private static bool Flag(List<string> args, string name) => args.Any(a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
