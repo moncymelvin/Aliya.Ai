@@ -62,14 +62,22 @@ jobs:
         shell: pwsh
         run: ./tests/e2e.ps1 -Exe ./dist/win-x64/airobot.exe -OutDir "$env:RUNNER_TEMP/e2e"
 
+      # upload-artifact needs one common root, and the logs live on another drive.
+      - name: Gather AIRobot logs
+        if: always()
+        shell: pwsh
+        run: |
+          $logs = Join-Path $env:LOCALAPPDATA 'AIRobot\logs'
+          $dest = Join-Path $env:RUNNER_TEMP 'e2e\logs'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          if (Test-Path $logs) { Copy-Item "$logs\*" $dest -Recurse -Force }
+
       - name: Upload end-to-end evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-evidence
-          path: |
-            ${{ runner.temp }}/e2e
-            ~/AppData/Local/AIRobot/logs
+          path: ${{ runner.temp }}/e2e
 
       - uses: actions/upload-artifact@v4
         with:
