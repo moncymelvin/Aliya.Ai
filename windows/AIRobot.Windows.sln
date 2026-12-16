@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{875C3E3A-2B2E-489F-8D69-C4A8900FC309}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIRobot.Core", "src\AIRobot.Core\AIRobot.Core.csproj", "{12933B93-346D-4225-885C-BF3E651CC0F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIRobot.Win", "src\AIRobot.Win\AIRobot.Win.csproj", "{A3132FA7-3689-4153-A24D-6FD1C19D20CD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIRobot.Cli", "src\AIRobot.Cli\AIRobot.Cli.csproj", "{2269201A-DEC1-4896-A200-35D3088760E5}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{30F360FE-78A6-4CC2-B744-A72C8121099B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIRobot.Core.Tests", "tests\AIRobot.Core.Tests\AIRobot.Core.Tests.csproj", "{6333F73F-2E24-4B17-B985-235076B340C7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{12933B93-346D-4225-885C-BF3E651CC0F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12933B93-346D-4225-885C-BF3E651CC0F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12933B93-346D-4225-885C-BF3E651CC0F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12933B93-346D-4225-885C-BF3E651CC0F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3132FA7-3689-4153-A24D-6FD1C19D20CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3132FA7-3689-4153-A24D-6FD1C19D20CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3132FA7-3689-4153-A24D-6FD1C19D20CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3132FA7-3689-4153-A24D-6FD1C19D20CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2269201A-DEC1-4896-A200-35D3088760E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2269201A-DEC1-4896-A200-35D3088760E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2269201A-DEC1-4896-A200-35D3088760E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2269201A-DEC1-4896-A200-35D3088760E5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6333F73F-2E24-4B17-B985-235076B340C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6333F73F-2E24-4B17-B985-235076B340C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6333F73F-2E24-4B17-B985-235076B340C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6333F73F-2E24-4B17-B985-235076B340C7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{12933B93-346D-4225-885C-BF3E651CC0F0} = {875C3E3A-2B2E-489F-8D69-C4A8900FC309}
+		{A3132FA7-3689-4153-A24D-6FD1C19D20CD} = {875C3E3A-2B2E-489F-8D69-C4A8900FC309}
+		{2269201A-DEC1-4896-A200-35D3088760E5} = {875C3E3A-2B2E-489F-8D69-C4A8900FC309}
+		{6333F73F-2E24-4B17-B985-235076B340C7} = {30F360FE-78A6-4CC2-B744-A72C8121099B}
+	EndGlobalSection
+EndGlobal

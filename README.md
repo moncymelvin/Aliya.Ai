@@ -4,6 +4,10 @@ A local-first macOS computer-control runtime. It understands and operates a Mac 
 structured data — the accessibility tree, native APIs, command-line tools — and treats an
 external LLM as a consultant it can call, not as the thing driving the mouse.
 
+> **Windows:** a native Windows 10/11 counterpart lives in [`windows/`](windows/README.md). It uses UI
+> Automation, `SendInput`, PowerShell sessions and Windows OCR, and has the same MCP tool surface,
+> shipped as a single `airobot.exe`.
+
 **Version 0.1.** The local robot can detect applications and windows, read and normalize the
 accessibility tree, resolve elements semantically, perform accessibility actions, type, press
 keys, launch and focus applications, wait on state conditions, run commands, and execute stored

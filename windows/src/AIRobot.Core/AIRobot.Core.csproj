@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The platform-neutral core: model, element finding, safety, shells, tasks, skills, MCP.
+       Imports nothing Windows-specific, so it builds and its tests run on any OS. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>AIRobot.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AIRobot.Core.Tests" />
+  </ItemGroup>
+</Project>

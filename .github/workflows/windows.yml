@@ -1,0 +1,66 @@
+name: AIRobot for Windows
+
+# Builds and tests the Windows port on a real Windows machine: unit tests (including live
+# PowerShell sessions), both single-file executables, and an MCP handshake against the exe.
+on:
+  push:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test
+        run: dotnet test tests/AIRobot.Core.Tests -c Release --logger "console;verbosity=normal"
+
+      - name: Publish
+        run: |
+          dotnet publish src/AIRobot.Cli -c Release -r win-x64 -o dist/win-x64
+          dotnet publish src/AIRobot.Cli -c Release -r win-arm64 -o dist/win-arm64
+
+      - name: Smoke test the executable
+        shell: pwsh
+        run: |
+          ./dist/win-x64/airobot.exe version
+          ./dist/win-x64/airobot.exe tools | Select-Object -First 6
+          ./dist/win-x64/airobot.exe ps "Get-Date -Format o"
+          if ($LASTEXITCODE) { throw "ps failed" }
+
+      - name: MCP handshake
+        shell: pwsh
+        run: |
+          $requests = @(
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"ci"}}}',
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}',
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}',
+            '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"powershell","arguments":{"command":"Write-Output 42"}}}'
+          )
+          $replies = $requests | ./dist/win-x64/airobot.exe mcp
+          $replies | ForEach-Object { $_.Substring(0, [Math]::Min(300, $_.Length)) }
+          $all = $replies -join "`n"
+          if ($all -notmatch '"protocolVersion":"2025-06-18"') { throw "initialize failed" }
+          if ($all -notmatch '"name":"computer_state"') { throw "tools/list failed" }
+          if ($all -notmatch '42') { throw "tools/call failed" }
+
+      - name: Doctor (informational — CI runners have no interactive desktop)
+        continue-on-error: true
+        run: ./dist/win-x64/airobot.exe doctor
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airobot-windows
+          path: |
+            windows/dist/win-x64/airobot.exe
+            windows/dist/win-arm64/airobot.exe
